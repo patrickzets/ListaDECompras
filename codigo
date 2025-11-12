@@ -1,0 +1,49 @@
+def main():
+    lista = []
+    
+    while True:
+        print("\n--- Lista de Compras Estudantil (v2.0) ---")
+        print("1. Adicionar item (add <item>)")
+        print("2. Remover item (rem <item>)")
+        print("3. Ver lista (mostra)")
+        print("4. Sair (fim)")
+        print("----------------------------------")
+
+        cmd_e_param = input("Qual a sua ordem, chefe? ").strip()
+        partes = cmd_e_param.split(" ", 1)
+        comando = partes[0].lower()
+        
+        if comando == 'add' and len(partes) > 1:
+            item_novo = partes[1].strip() 
+            if item_novo != "":
+                lista.append(item_novo)
+                print(f"Bora! '{item_novo}' na lista.")
+            else:
+                print("Mano, tem que colocar o que quer adicionar.")
+                
+        elif comando == 'rem' and len(partes) > 1:
+            o_que_tirar = partes[1].strip()
+            if o_que_tirar in lista:
+                lista.remove(o_que_tirar)
+                print(f"Pronto, '{o_que_tirar}' saiu da lista.")
+            else:
+                print(f"Nao tem '{o_que_tirar}' pra tirar, confere ai.")
+
+        elif comando == 'mostra':
+            if lista:
+                print("\n--- O Que Falta Comprar ---")
+                for i in range(len(lista)):
+                    print(f"{i+1} -> {lista[i]}")
+                print("-----------------")
+            else:
+                print("Lista vazia. Ta de boa.")
+                
+        elif comando == 'fim':
+            print("Desligando o sistema. Tchau.")
+            break
+            
+        else:
+            print(f"Comando {comando} nao existe. Tenta de novo.")
+
+if __name__ == "__main__":
+    main()
