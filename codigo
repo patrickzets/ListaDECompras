@@ -1,49 +1,78 @@
-def main():
-    lista = []
+import random
+import os
+
+def limpar_tela():
+    os.system('cls' if os.name == 'nt' else 'clear')
+
+def criar_baralho():
+    cartas_base = [2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 11]
+    baralho = cartas_base * 4
+    random.shuffle(baralho)
+    return baralho
+
+def calcular_pontuacao(mao):
+    soma = sum(mao)
+    numero_de_ases = mao.count(11)
+    while soma > 21 and numero_de_ases > 0:
+        soma -= 10
+        numero_de_ases -= 1
+    return soma
+
+def jogar_blackjack():
+    limpar_tela()
+    print("--- 21 (VERSÃO NUMÉRICA) ---")
     
-    while True:
-        print("\n--- Lista de Compras Estudantil (v2.0) ---")
-        print("1. Adicionar item (add <item>)")
-        print("2. Remover item (rem <item>)")
-        print("3. Ver lista (mostra)")
-        print("4. Sair (fim)")
-        print("----------------------------------")
-
-        cmd_e_param = input("Qual a sua ordem, chefe? ").strip()
-        partes = cmd_e_param.split(" ", 1)
-        comando = partes[0].lower()
+    baralho = criar_baralho()
+    
+    jogador = [baralho.pop(), baralho.pop()]
+    dealer = [baralho.pop(), baralho.pop()]
+    
+    jogando = True
+    
+    while jogando:
+        print(f"\nDealer: [{dealer[0]}, ?]")
+        print(f"Você:   {jogador} = {calcular_pontuacao(jogador)}")
         
-        if comando == 'add' and len(partes) > 1:
-            item_novo = partes[1].strip() 
-            if item_novo != "":
-                lista.append(item_novo)
-                print(f"Bora! '{item_novo}' na lista.")
-            else:
-                print("Mano, tem que colocar o que quer adicionar.")
-                
-        elif comando == 'rem' and len(partes) > 1:
-            o_que_tirar = partes[1].strip()
-            if o_que_tirar in lista:
-                lista.remove(o_que_tirar)
-                print(f"Pronto, '{o_que_tirar}' saiu da lista.")
-            else:
-                print(f"Nao tem '{o_que_tirar}' pra tirar, confere ai.")
+        if calcular_pontuacao(jogador) > 21:
+            print("\nESTOUROU! Você passou de 21.")
+            print(f"Mão final do Dealer: {dealer} = {calcular_pontuacao(dealer)}")
+            print("VENCEDOR: DEALER")
+            return
 
-        elif comando == 'mostra':
-            if lista:
-                print("\n--- O Que Falta Comprar ---")
-                for i in range(len(lista)):
-                    print(f"{i+1} -> {lista[i]}")
-                print("-----------------")
-            else:
-                print("Lista vazia. Ta de boa.")
-                
-        elif comando == 'fim':
-            print("Desligando o sistema. Tchau.")
-            break
-            
+        acao = input("Digite [1] para Pedir carta ou [2] para Parar: ")
+        
+        if acao == '1':
+            jogador.append(baralho.pop())
+            limpar_tela()
+        elif acao == '2':
+            jogando = False
         else:
-            print(f"Comando {comando} nao existe. Tenta de novo.")
+            print("Opção inválida.")
+
+    print("\n--- Turno do Dealer ---")
+    while calcular_pontuacao(dealer) < 17:
+        nova_carta = baralho.pop()
+        dealer.append(nova_carta)
+        print(f"Dealer puxou um {nova_carta}...")
+    
+    pontos_jogador = calcular_pontuacao(jogador)
+    pontos_dealer = calcular_pontuacao(dealer)
+    
+    print(f"\nSua mão final:   {jogador} = {pontos_jogador}")
+    print(f"Mão do Dealer:   {dealer} = {pontos_dealer}")
+    print("-" * 30)
+    
+    if pontos_dealer > 21:
+        print("O DEALER ESTOUROU! VOCÊ GANHOU!")
+    elif pontos_dealer > pontos_jogador:
+        print("O DEALER GANHOU!")
+    elif pontos_jogador > pontos_dealer:
+        print("VOCÊ GANHOU!")
+    else:
+        print("EMPATE!")
 
 if __name__ == "__main__":
-    main()
+    while True:
+        jogar_blackjack()
+        if input("\nJogar de novo? (s/n): ").lower() != 's':
+            break
